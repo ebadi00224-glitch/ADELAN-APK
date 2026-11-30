@@ -46,7 +46,7 @@ jobs:
           FILE=$(find project -type f -path '*/app/build.gradle' | head -n 1)
           echo "Found: $FILE"
           sed -i 's/VERSION_1_8/VERSION_17/g' "$FILE"
-          grep -nE 'sourceCompatibility|targetCompatibility' "$FILE"
+          grep -nE 'sourceCompatibility|targetCompatibility' "$FILE" || true
           
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
