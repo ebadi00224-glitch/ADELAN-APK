@@ -44,9 +44,51 @@ jobs:
       - name: Align Java and Kotlin JVM targets
         run: |
           FILE=$(find project -type f -path '*/app/build.gradle' | head -n 1)
-          echo "Found: $FILE"
-          sed -i 's/VERSION_1_8/VERSION_17/g' "$FILE"
-          grep -nE 'sourceCompatibility|targetCompatibility' "$FILE" || true
+          if [ -z "$FILE" ]; then
+            echo "app/build.gradle not found"
+            exit 1
+          fi
+
+          python3 - "$FILE" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+
+          block = """    compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }"""
+
+          pattern = r'(?ms)^([ \t]*)compileOptions\s*\{.*?^\1\}'
+          if re.search(pattern, s):
+              s = re.sub(
+                  pattern,
+                  lambda m: block.replace("    ", m.group(1), 1),
+                  s,
+                  count=1
+              )
+          else:
+              pattern = r'(?m)^([ \t]*)android\s*\{'
+              match = re.search(pattern, s)
+              if not match:
+                  raise SystemExit("android block not found")
+              indent = match.group(1) + "    "
+              new_block = (
+                  "\n" + indent + "compileOptions {\n"
+                  + indent + "    sourceCompatibility JavaVersion.VERSION_17\n"
+                  + indent + "    targetCompatibility JavaVersion.VERSION_17\n"
+                  + indent + "}\n"
+              )
+              s = s[:match.end()] + new_block + s[match.end():]
+
+          p.write_text(s)
+          print("Java compatibility updated to 17")
+          PY
+
+   
           
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
