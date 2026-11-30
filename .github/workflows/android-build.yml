@@ -40,12 +40,14 @@ jobs:
           fi
           echo "dir=$(dirname "$ROOT")" >> "$GITHUB_OUTPUT"
 
+      
       - name: Align Java and Kotlin JVM targets
-        working-directory: ${{ steps.locate.outputs.dir }}
         run: |
+          FILE=$(find project -type f -path '*/app/build.gradle' | head -n 1)
+          echo "Found: $FILE"
+          sed -i 's/VERSION_1_8/VERSION_17/g' "$FILE"
+          grep -nE 'sourceCompatibility|targetCompatibility' "$FILE"
           
-            sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
