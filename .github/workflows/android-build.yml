@@ -43,8 +43,9 @@ jobs:
       - name: Align Java and Kotlin JVM targets
         working-directory: ${{ steps.locate.outputs.dir }}
         run: |
-          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradl
-          e
+          
+sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
